@@ -1,0 +1,37 @@
+"""Database components for the three-tier e-commerce application"""
+
+import pulumi
+from pulumi_gcp import sql
+
+def create_database(vpc, gcp_region):
+    """Create Cloud SQL instance and database"""
+
+    # Cloud SQL instance for database
+    db_instance = sql.DatabaseInstance('ecommerce-db',
+        database_version='POSTGRES_13',
+        settings=sql.DatabaseInstanceSettingsArgs(
+            tier='db-f1-micro',
+            disk_size=10,
+            disk_type='PD_SSD',
+            ip_configuration=sql.DatabaseInstanceSettingsIpConfigurationArgs(
+                ipv4_enabled=False,  # Use private IP
+                private_network=vpc.id
+            ),
+            backup_configuration=sql.DatabaseInstanceSettingsBackupConfigurationArgs(
+                enabled=True,
+                start_time='03:00'
+            )
+        ),
+        region=gcp_region
+    )
+
+    # Create database
+    database = sql.Database('ecommerce-database',
+        instance=db_instance.name,
+        name='ecommerce'
+    )
+
+    return {
+        'db_instance': db_instance,
+        'database': database
+    }

@@ -1,0 +1,3 @@
+name: gcpfullarchitecture
+runtime: python
+description: A full three-tier e-commerce application on GCP
