@@ -1,26 +1,26 @@
 """Frontend (Web Tier) components for the three-tier e-commerce application"""
 
 import pulumi
-from pulumi_gcp import run, compute
+from pulumi_gcp import cloudrun, compute
 
 def create_frontend(gcp_region, cloud_run_sa, static_bucket):
     """Create Cloud Run frontend service and load balancer components"""
 
     # Cloud Run service for frontend (web tier)
-    frontend_service = run.Service('frontend-service',
+    frontend_service = cloudrun.Service('frontend-service',
         location=gcp_region,
-        template=run.ServiceTemplateArgs(
-            spec=run.ServiceSpecArgs(
+        template=cloudrun.ServiceTemplateArgs(
+            spec=cloudrun.ServiceTemplateSpecArgs(
                 containers=[
-                    run.ServiceSpecTemplateSpecContainerArgs(
+                    cloudrun.ServiceTemplateSpecContainerArgs(
                         image='gcr.io/cloudrun/hello',  # Placeholder image
                         ports=[
-                            run.ServiceSpecTemplateSpecContainerPortArgs(
+                            cloudrun.ServiceTemplateSpecContainerPortArgs(
                                 container_port=8080
                             )
                         ],
-                        env=[
-                            run.ServiceSpecTemplateSpecContainerEnvArgs(
+                        envs=[
+                            cloudrun.ServiceTemplateSpecContainerEnvArgs(
                                 name='STATIC_BUCKET',
                                 value=static_bucket.name
                             )
@@ -31,7 +31,7 @@ def create_frontend(gcp_region, cloud_run_sa, static_bucket):
             )
         ),
         traffics=[
-            run.ServiceTrafficArgs(
+            cloudrun.ServiceTrafficArgs(
                 percent=100,
                 latest_revision=True
             )

@@ -9,6 +9,7 @@ from frontend import create_frontend
 from backend import create_backend
 from load_balancer import create_load_balancer
 from events import create_event_system
+from pulumi_gcp import serviceaccount
 
 # Get the GCP project and region from config
 config = pulumi.Config()
@@ -18,14 +19,17 @@ gcp_region = config.get('gcp:region') or 'us-central1'
 # Create networking components (VPC, subnets, firewalls, VPC connector)
 networking = create_networking(gcp_region)
 vpc = networking['vpc']
-vpc_connector = networking['vpc_connector']
+# vpc_connector = networking['vpc_connector']  # Commented out
 
 # Create IAM components (service accounts and permissions)
-iam = create_iam(gcp_project)
-cloud_run_sa = iam['cloud_run_sa']
+# Temporarily create a simple service account
+cloud_run_sa = serviceaccount.Account('cloud-run-service-account',
+    account_id='cloud-run-sa',
+    display_name='Cloud Run Service Account'
+)
 
 # Create database components (Cloud SQL)
-database_components = create_database(vpc, gcp_region)
+database_components = create_database(vpc, gcp_region, gcp_project)
 db_instance = database_components['db_instance']
 database = database_components['database']
 
@@ -42,7 +46,7 @@ frontend_service = frontend_components['frontend_service']
 frontend_backend = frontend_components['frontend_backend']
 
 # Create backend components (Application Tier)
-backend_components = create_backend(gcp_region, cloud_run_sa, db_instance, database, vpc_connector)
+backend_components = create_backend(gcp_region, cloud_run_sa, db_instance, database)
 api_service = backend_components['api_service']
 api_backend = backend_components['api_backend']
 

@@ -13,7 +13,7 @@ def create_iam(gcp_project):
     )
 
     # Grant necessary permissions for Cloud SQL access
-    cloud_run_iam = projects.IAMMember('cloud-run-iam',
+    cloud_run_iam = projects.iam_member.IAMMember('cloud-run-iam',
         project=gcp_project,
         role='roles/cloudsql.client',
         member=pulumi.Output.concat('serviceAccount:', cloud_run_sa.email)

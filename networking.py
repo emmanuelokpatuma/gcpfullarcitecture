@@ -59,12 +59,13 @@ def create_networking(gcp_region):
         target_tags=['app']
     )
 
-    # VPC connector for Cloud Run to access Cloud SQL
-    vpc_connector = vpcaccess.Connector('vpc-connector',
-        network=vpc.id,
-        ip_cidr_range='10.8.0.0/28',
-        region=gcp_region
-    )
+    # VPC connector for Cloud Run to access Cloud SQL (commented out for public IP setup)
+    # vpc_connector = vpcaccess.Connector('vpc-connector',
+    #     network=vpc.id,
+    #     ip_cidr_range='10.8.0.0/28',
+    #     region=gcp_region,
+    #     min_instances=2  # Minimum instances required
+    # )
 
     return {
         'vpc': vpc,
@@ -73,5 +74,5 @@ def create_networking(gcp_region):
         'data_subnet': data_subnet,
         'web_firewall': web_firewall,
         'app_firewall': app_firewall,
-        'vpc_connector': vpc_connector
+        # 'vpc_connector': vpc_connector
     }
